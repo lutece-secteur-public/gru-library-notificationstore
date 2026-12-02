@@ -183,6 +183,20 @@ public class NotificationStoreService extends AbstractCacheableService
     }
 
     /**
+     * Last notifications of a customer, whatever the demand type, ordered from the most recent to the oldest
+     *
+     * @param strCustomerId
+     *            the customer id
+     * @param nLimit
+     *            the maximum number of notifications to return (capped by the notification store)
+     * @return list of notifications
+     */
+    public NotificationResult getLastNotifications( String strCustomerId, int nLimit ) throws NotificationException
+    {
+        return this._transportProvider.getLastNotifications( strCustomerId, nLimit );
+    }
+
+    /**
      * List of notification by demand id, customer id and type demand id
      *
      * @param strCustomerId
