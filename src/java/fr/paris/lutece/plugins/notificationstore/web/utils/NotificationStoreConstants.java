@@ -21,6 +21,7 @@ public class NotificationStoreConstants
     public static final String PATH_DEMAND_LIST = PATH_DEMAND + "list";
     public static final String PATH_DEMAND_STATUS =  PATH_DEMAND + "status";
     public static final String PATH_NOTIFICATION_LIST = PATH_NOTIFICATION + "list";
+    public static final String PATH_NOTIFICATION_LAST = PATH_NOTIFICATION + "last";
     public static final String PATH_TYPE_DEMAND = PATH_DEMAND + "demandType";
     public static final String PATH_REASSIGN = "reassign";
     
