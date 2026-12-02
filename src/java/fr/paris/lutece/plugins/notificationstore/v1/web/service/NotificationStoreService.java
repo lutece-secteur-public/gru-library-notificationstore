@@ -183,6 +183,24 @@ public class NotificationStoreService extends AbstractCacheableService
     }
 
     /**
+     * Last notifications of a customer, ordered from the most recent to the oldest, paginated
+     *
+     * @param strCustomerId
+     *            the customer id
+     * @param strNotificationType
+     *            the notification type to filter on, for example MYDASHBOARD (not required)
+     * @param nLimit
+     *            the maximum number of notifications to return (not required, the notification store pagination limit applies if null, and caps it)
+     * @param nOffset
+     *            the number of notifications to skip (not required, 0 if null)
+     * @return list of notifications
+     */
+    public NotificationResult getLastNotifications( String strCustomerId, String strNotificationType, Integer nLimit, Integer nOffset ) throws NotificationException
+    {
+        return this._transportProvider.getLastNotifications( strCustomerId, strNotificationType, nLimit, nOffset );
+    }
+
+    /**
      * List of notification by demand id, customer id and type demand id
      *
      * @param strCustomerId

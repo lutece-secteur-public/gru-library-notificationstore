@@ -104,6 +104,13 @@ public class NotificationStoreMock implements INotificationStoreTransportProvide
     }
 
     @Override
+    public NotificationResult getLastNotifications( String strCustomerId, String strNotificationType, Integer nLimit, Integer nOffset )
+    {
+        _logger.debug( "MOCK : Get last notifications for customer id " + strCustomerId );
+        return getMockListNotification( strCustomerId, null, null );
+    }
+
+    @Override
     public List<DemandType> getDemandTypes( )
     {
         _logger.debug( "MOCK: Get list of demand type " );

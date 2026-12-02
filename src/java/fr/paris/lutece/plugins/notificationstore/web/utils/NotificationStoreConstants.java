@@ -21,6 +21,7 @@ public class NotificationStoreConstants
     public static final String PATH_DEMAND_LIST = PATH_DEMAND + "list";
     public static final String PATH_DEMAND_STATUS =  PATH_DEMAND + "status";
     public static final String PATH_NOTIFICATION_LIST = PATH_NOTIFICATION + "list";
+    public static final String PATH_NOTIFICATION_LAST = PATH_NOTIFICATION + "last";
     public static final String PATH_TYPE_DEMAND = PATH_DEMAND + "demandType";
     public static final String PATH_REASSIGN = "reassign";
     
@@ -34,6 +35,7 @@ public class NotificationStoreConstants
     //QUERY PARAMETERS
     public static final String QUERY_PARAM_INDEX = "index";
     public static final String QUERY_PARAM_LIMIT = "limitResult";
+    public static final String QUERY_PARAM_OFFSET = "offset";
     public static final String QUERY_PARAM_ID_DEMAND_TYPE = "idDemandType";
     public static final String QUERY_PARAM_LIST_IDS_DEMAND_TYPE = "listIdsDemandType";
     public static final String QUERY_PARAM_NOTIFICATION_TYPE = "notificationType";
