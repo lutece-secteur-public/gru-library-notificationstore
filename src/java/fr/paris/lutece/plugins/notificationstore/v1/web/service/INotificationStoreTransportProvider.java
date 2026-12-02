@@ -104,6 +104,17 @@ public interface INotificationStoreTransportProvider
     NotificationResult getNotificationsByDemandList( String strCustomerId, List<Map<String, String>> listDemandPairs, String strNotificationType ) throws NotificationException;
 
     /**
+     * Last notifications of a customer, whatever the demand type, ordered from the most recent to the oldest
+     *
+     * @param strCustomerId
+     *            the customer id
+     * @param nLimit
+     *            the maximum number of notifications to return (capped by the notification store)
+     * @return list of notifications
+     */
+    NotificationResult getLastNotifications( String strCustomerId, int nLimit ) throws NotificationException;
+
+    /**
      * delete all notifications of a customer
      *
      * @param strCustomerId

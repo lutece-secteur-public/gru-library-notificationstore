@@ -280,6 +280,32 @@ public class NotificationStoreTransportRest extends AbstractTransportRest implem
     }
 
     @Override
+    public NotificationResult getLastNotifications( String strCustomerId, int nLimit ) throws NotificationException
+    {
+        _logger.debug( "Get last notifications for customer id " + SecurityUtil.logForgingProtect( strCustomerId ) );
+
+        Map<String, String> mapParams = new HashMap<>( );
+        mapParams.put( NotificationStoreConstants.QUERY_PARAM_CUSTOMER_ID, strCustomerId );
+        mapParams.put( NotificationStoreConstants.QUERY_PARAM_LIMIT, String.valueOf( nLimit ) );
+
+        try
+        {
+            String strResponse = _httpTransport.doGet( _strNotificationStoreEndPoint + NotificationStoreConstants.PATH_NOTIFICATION_LAST, mapParams,
+                    new HashMap<>( ) );
+
+            return NotificationStoreUtils.jsonToObject( strResponse, new TypeReference<NotificationResult>( )
+            {
+            } );
+        }
+        catch( Exception e )
+        {
+            _logger.error( "LibraryNotificationStore - Error HttpAccessTransport", e );
+
+            throw new NotificationException( e.getMessage( ) );
+        }
+    }
+
+    @Override
     public String deleteNotificationByCuid( String strCustomerId ) throws NotificationException
     {
         _logger.debug( "Delete all notifications of customer : " + SecurityUtil.logForgingProtect( strCustomerId ) );
