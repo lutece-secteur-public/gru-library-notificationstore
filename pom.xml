@@ -3,14 +3,14 @@
     <parent>
         <artifactId>lutece-global-pom</artifactId>
         <groupId>fr.paris.lutece.tools</groupId>
-        <version>7.0.2</version>
+        <version>8.0.3</version>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
     <groupId>fr.paris.lutece.plugins</groupId>
     <artifactId>library-notificationstore</artifactId>
     <packaging>jar</packaging>
-    <version>1.0.5-SNAPSHOT</version>
+    <version>2.0.0-SNAPSHOT</version>
     <name>Lutece notificationstore library</name>
 
     <repositories>
@@ -35,24 +35,39 @@
 
     <dependencies>
         <dependency>
+            <groupId>fr.paris.lutece</groupId>
+            <artifactId>lutece-core</artifactId>
+            <version>[8.0.0,)</version>
+            <type>lutece-core</type>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>fr.paris.lutece.plugins</groupId>
             <artifactId>library-httpaccess</artifactId>
-            <version>[3.0.4-SNAPSHOT,3.9.9)</version>
+            <version>[4.0.0,)</version>
             <type>jar</type>
         </dependency>
 
         <dependency>
             <groupId>fr.paris.lutece.plugins</groupId>
             <artifactId>library-grubusiness</artifactId>
-            <version>[1.1.23-SNAPSHOT,1.9.9)</version>
+            <version>[2.0.0,)</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>library-lutece-unit-testing</artifactId>
+            <type>jar</type>
+            <scope>test</scope>
         </dependency>
 
     </dependencies>
 
     <properties>
         <componentName>notificationstore</componentName>
-        <jiraProjectName>NOTIFICATIONSTORE</jiraProjectName>
-        <jiraComponentId />
     </properties>
 
     <scm>

@@ -50,7 +50,7 @@ import fr.paris.lutece.util.ReferenceList;
 /**
  * NotificationStoreService
  */
-public class NotificationStoreService extends AbstractCacheableService
+public class NotificationStoreService extends AbstractCacheableService<String, Object>
 {
 
     private static final String SERVICE_NAME = "NotificationStoreCacheService";
@@ -66,12 +66,12 @@ public class NotificationStoreService extends AbstractCacheableService
     private INotificationStoreTransportProvider _transportProvider;
 
     /**
-     * Simple Constructor
+     * Simple Constructor. It creates no cache: CDI calls it to build the client proxy of a produced bean, and the
+     * proxy must not register a second cache. The cache is created when the transport provider is set.
      */
     public NotificationStoreService( )
     {
 	super( );
-	initCache( );
     }
 
     /**
@@ -84,7 +84,7 @@ public class NotificationStoreService extends AbstractCacheableService
     {
 	super( );
 	this._transportProvider = transportProvider;
-	initCache( );
+	initCache( SERVICE_NAME, String.class, Object.class );
     }
 
     /**
@@ -96,6 +96,10 @@ public class NotificationStoreService extends AbstractCacheableService
     public void setTransportProvider( final INotificationStoreTransportProvider transportProvider )
     {
 	this._transportProvider = transportProvider;
+	if ( _cache == null )
+	{
+	    initCache( SERVICE_NAME, String.class, Object.class );
+	}
     }
 
     /**
@@ -379,6 +383,7 @@ public class NotificationStoreService extends AbstractCacheableService
      * 
      * @return the name
      */
+    @Override
     public String getName( )
     {
 	return SERVICE_NAME;
@@ -407,9 +412,7 @@ public class NotificationStoreService extends AbstractCacheableService
      */
     public List<DemandCategory> getCategoriesList( ) 
     {
-	checkCategoryCache( );
-
-	List<DemandCategory>  list =  (List<DemandCategory>) getFromCache( CATEGORY_LIST_KEY );
+	List<DemandCategory>  list = checkCategoryCache( );
 
 	return (list != null ? list : new  ArrayList<>() ) ;
     }
@@ -421,9 +424,7 @@ public class NotificationStoreService extends AbstractCacheableService
      */
     public List<TemporaryStatus> getStatusList( ) throws NotificationException
     {
-	checkStatusCache ( );
-
-	List<TemporaryStatus> list = (List<TemporaryStatus>) getFromCache( STATUS_LIST_KEY );
+	List<TemporaryStatus> list = checkStatusCache( );
 
 	return (list != null ? list : new  ArrayList<>() ) ;
     }
@@ -435,9 +436,7 @@ public class NotificationStoreService extends AbstractCacheableService
      */
     public ReferenceList getGenericStatusList( ) throws NotificationException
     {
-	checkGenericStatusCache ( );
-
-	ReferenceList list = (ReferenceList) getFromCache( GENERICSTATUS_LIST_KEY );
+	ReferenceList list = checkGenericStatusCache( );
 
 	return (list != null ? list : new  ReferenceList() ) ;
     }
@@ -458,21 +457,34 @@ public class NotificationStoreService extends AbstractCacheableService
      * re-init if necessary
      * 
      */
-    private void checkStatusCache( )
+    private List<TemporaryStatus> checkStatusCache( )
     {
-	if ( isCacheEnable() && !flushStatusCache && getFromCache( STATUS_LIST_KEY ) != null ) return ;
+	if ( isCacheEnable() && !flushStatusCache )
+	{
+	    List<TemporaryStatus> lists = (List<TemporaryStatus>) get( STATUS_LIST_KEY );
+	    if ( lists != null )
+	    {
+		return lists;
+	    }
+	}
 
 	try
 	{	    
 	    List<TemporaryStatus> lists = this._transportProvider.getStatusList( );
-	    putInCache( STATUS_LIST_KEY , lists );
+	    if ( isCacheEnable( ) )
+	    {
+		put( STATUS_LIST_KEY , lists );
+		flushStatusCache = false;
+	    }
 
-	    flushStatusCache = false;
+	    return lists;
 	} 
 	catch ( NotificationException e )
 	{
 	    AppLogService.error ( "NotificationStore access problem", e );
 	}
+
+	return null;
     }
 
     /**
@@ -484,7 +496,7 @@ public class NotificationStoreService extends AbstractCacheableService
     {
 	if ( isCacheEnable() && !flushDemandTypeCache )
 	{
-	    List<DemandType> listd = (List<DemandType>) getFromCache( DEMANDTYPE_LIST_KEY );
+	    List<DemandType> listd = (List<DemandType>) get( DEMANDTYPE_LIST_KEY );
 	    if ( listd != null )
 	    {
 		return listd;
@@ -496,7 +508,7 @@ public class NotificationStoreService extends AbstractCacheableService
 	    List<DemandType> listd = this._transportProvider.getDemandTypes( );
 	    if ( isCacheEnable( ) ) 
 	    {
-		putInCache( DEMANDTYPE_LIST_KEY, listd );
+		put( DEMANDTYPE_LIST_KEY, listd );
 		flushDemandTypeCache = false;
 	    }
 	    
@@ -515,21 +527,34 @@ public class NotificationStoreService extends AbstractCacheableService
      * re-init if necessary
      * 
      */
-    private void checkCategoryCache( )
+    private List<DemandCategory> checkCategoryCache( )
     {
-	if ( isCacheEnable() && !flushCategoryCache && getFromCache( CATEGORY_LIST_KEY ) != null ) return ;
+	if ( isCacheEnable() && !flushCategoryCache )
+	{
+	    List<DemandCategory> listc = (List<DemandCategory>) get( CATEGORY_LIST_KEY );
+	    if ( listc != null )
+	    {
+		return listc;
+	    }
+	}
 
 	try
 	{
 	    List<DemandCategory> listc = this._transportProvider.getCategoriesList( );
-	    putInCache( CATEGORY_LIST_KEY, listc );
+	    if ( isCacheEnable( ) )
+	    {
+		put( CATEGORY_LIST_KEY, listc );
+		flushCategoryCache = false;
+	    }
 
-	    flushCategoryCache = false;
+	    return listc;
 	} 
 	catch ( NotificationException e )
 	{
 	    AppLogService.error ( "NotificationStore access problem", e );
 	}
+
+	return null;
     }
 
     /**
@@ -537,19 +562,26 @@ public class NotificationStoreService extends AbstractCacheableService
      * re-init if necessary
      * 
      */
-    private void checkGenericStatusCache( )
+    private ReferenceList checkGenericStatusCache( )
     {
-	if ( getFromCache( GENERICSTATUS_LIST_KEY ) != null ) return ;
+	ReferenceList gsl = (ReferenceList) get( GENERICSTATUS_LIST_KEY );
+	if ( gsl != null )
+	{
+	    return gsl;
+	}
 
 	try
 	{	    
-	    ReferenceList gsl = this._transportProvider.getGenericStatusList( );
-	    putInCache( GENERICSTATUS_LIST_KEY, gsl );
+	    gsl = this._transportProvider.getGenericStatusList( );
+	    put( GENERICSTATUS_LIST_KEY, gsl );
 
+	    return gsl;
 	} 
 	catch ( NotificationException e )
 	{
 	    AppLogService.error ( "NotificationStore access problem", e );
 	}
+
+	return null;
     }
 }
