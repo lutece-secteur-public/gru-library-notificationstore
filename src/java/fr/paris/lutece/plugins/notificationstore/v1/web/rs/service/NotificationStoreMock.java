@@ -37,7 +37,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import fr.paris.lutece.plugins.grubusiness.business.customer.Customer;
 import fr.paris.lutece.plugins.grubusiness.business.demand.Demand;
@@ -64,7 +65,7 @@ public class NotificationStoreMock implements INotificationStoreTransportProvide
     /**
      * Logger
      */
-    private static Logger _logger = Logger.getLogger( NotificationStoreMock.class );
+    private static Logger _logger = LogManager.getLogger( NotificationStoreMock.class );
 
     /**
      * Simple Constructor

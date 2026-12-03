@@ -5,55 +5,61 @@ Client library to request  GRU user notifications and demands
 
 # Configuration
 
-Example of configuration with direct access : 
+The plugin that uses the library declares a CDI producer for `NotificationStoreService`: it creates the HTTP transport
+(`HttpAccessTransport`, or `HttpApiManagerAccessTransport` with its access manager properties), wraps it in
+`NotificationStoreTransportRest` and gives it to the service. The values are read from the plugin properties with
+`@ConfigProperty`.
 
-    <!-- IHttpTransportProvider declarations -->
-    <bean id="notificationStore.httpAccessTransport" class="fr.paris.lutece.plugins.notificationstore.v1.web.rs.service.HttpAccessTransport" >
-		    <property name="ApiEndPointUrl">
-            <value>${myplugin.notificationStore.ApiEndPointUrl}</value>
-        </property>
-     </bean>
+Example of configuration with direct access :
 
-    <bean id="notificationStore.restTransport.httpAccess" class="fr.paris.lutece.plugins.notificationstore.v3.web.rs.service.NotificationStoreTransportRest">
-        <constructor-arg ref="notificationStore.httpAccessTransport"/>
-    </bean>
-    
-    <!-- Notification Store Service impl -->
-    <bean id="notificationStore.notificationStoreService" class="fr.paris.lutece.plugins.notificationstore.v1.web.service.NotificationStoreService">
-        <constructor-arg ref="notificationStore.restTransport.httpAccess"/>
-    </bean>
+    @ApplicationScoped
+    public class NotificationStoreServiceProducer
+    {
+        @Produces
+        @ApplicationScoped
+        @Named( "myplugin.notificationStoreService" )
+        public NotificationStoreService produce( @ConfigProperty( name = "myplugin.notificationStore.ApiEndPointUrl" ) String strApiEndPointUrl )
+        {
+            final HttpAccessTransport httpTransport = new HttpAccessTransport( );
+            httpTransport.setApiEndPointUrl( strApiEndPointUrl );
+            return new NotificationStoreService( new NotificationStoreTransportRest( httpTransport ) );
+        }
+    }
 
 Example with API Manager config :
 
-    <!-- IHttpTransportProvider declarations -->
-    <bean id="notificationStore.httpAccessTransport" class="fr.paris.lutece.plugins.notificationstore.v1.web.rs.service.HttpApiManagerAccessTransport" >
-	<property name="ApiEndPointUrl">
-            <value>${myplugin.notificationStore.ApiEndPointUrl}</value>
-        </property>
-	<property name="AccessManagerEndPointUrl">
-            <value>${myplugin.notificationStore.AccessManagerEndPointUrl}</value>
-        </property>
-	<property name="AccessManagerCredentials">
-            <value>${myplugin.notificationStore.AccessManagerCredentials}</value>
-        </property>
-     </bean>
-
-    <bean id="notificationStore.restTransport.httpAccess" class="fr.paris.lutece.plugins.notificationstore.v1.web.rs.service.NotificationStoreTransportRest">
-        <constructor-arg ref="notificationStore.httpAccessTransport"/>
-    </bean>
-
-    <!-- Notification Store Service impl -->
-    <bean id="notificationStore.notificationStoreService" class="fr.paris.lutece.plugins.notificationstore.v1.web.service.NotificationStoreService">
-        <constructor-arg ref="notificationStore.restTransport.httpAccess"/>
-    </bean>
+    @Produces
+    @ApplicationScoped
+    @Named( "myplugin.notificationStoreService" )
+    public NotificationStoreService produce( @ConfigProperty( name = "myplugin.notificationStore.ApiEndPointUrl" ) String strApiEndPointUrl,
+            @ConfigProperty( name = "myplugin.notificationStore.AccessManagerEndPointUrl" ) String strAccessManagerEndPointUrl,
+            @ConfigProperty( name = "myplugin.notificationStore.AccessManagerCredentials" ) String strAccessManagerCredentials )
+    {
+        final HttpApiManagerAccessTransport httpTransport = new HttpApiManagerAccessTransport( );
+        httpTransport.setApiEndPointUrl( strApiEndPointUrl );
+        httpTransport.setAccessManagerEndPointUrl( strAccessManagerEndPointUrl );
+        httpTransport.setAccessManagerCredentials( strAccessManagerCredentials );
+        return new NotificationStoreService( new NotificationStoreTransportRest( httpTransport ) );
+    }
 
 Example for Mock configuration :
 
-    <!-- Mock store -->
-    <bean id="notificationStore.mock" class="fr.paris.lutece.plugins.notificationstore.v1.web.rs.service.NotificationStoreMock">
-    </bean>
+    @Produces
+    @ApplicationScoped
+    @Named( "myplugin.notificationStoreService" )
+    public NotificationStoreService produce( )
+    {
+        return new NotificationStoreService( new NotificationStoreMock( ) );
+    }
 
-    <!-- Notification Store Service impl -->
-    <bean id="notificationStore.notificationStoreService" class="fr.paris.lutece.plugins.notificationstore.v1.web.service.NotificationStoreService">
-        <constructor-arg ref="notificationStore.mock"/>
-    </bean>
+The service is then injected where it is needed:
+
+    @Inject
+    @Named( "myplugin.notificationStoreService" )
+    private NotificationStoreService _notificationStoreService;
+
+The service keeps the categories, demand types and status lists in the cache `NotificationStoreCacheService`, created
+when the service is built with its transport provider (or when `setTransportProvider` is called): the service must be
+built once the application is started (an `@ApplicationScoped` producer is). The cache is enabled or disabled in the
+back office like any other cache, and starts disabled: while it is disabled, every list is read from the
+notification store on each call.
