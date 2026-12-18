@@ -40,9 +40,10 @@ import java.util.Map;
 import fr.paris.lutece.plugins.grubusiness.business.notification.ReassignNotificationsRequest;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.MediaType;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -75,7 +76,7 @@ public class NotificationStoreTransportRest extends AbstractTransportRest implem
     /**
      * Logger
      */
-    private static Logger _logger = Logger.getLogger( NotificationStoreTransportRest.class );
+    private static Logger _logger = LogManager.getLogger( NotificationStoreTransportRest.class );
 
     /** URL for NotificationStore REST service */
     private String _strNotificationStoreEndPoint;
@@ -375,7 +376,7 @@ public class NotificationStoreTransportRest extends AbstractTransportRest implem
 
         Map<String, String> mapHeaders = new HashMap<>( );
         Map<String, String> mapParams = new HashMap<>( );
-        mapHeaders.put( HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE);
+        mapHeaders.put( HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED);
 
         if ( category != null && StringUtils.isNotEmpty( category.getCode( ) ) )
         {
@@ -410,7 +411,7 @@ public class NotificationStoreTransportRest extends AbstractTransportRest implem
 
         Map<String, String> mapHeaders = new HashMap<>( );
         Map<String, String> mapParams = new HashMap<>( );
-        mapHeaders.put( HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE);
+        mapHeaders.put( HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED);
 
         if ( category != null && StringUtils.isNotEmpty( category.getCode( ) ) )
         {
@@ -611,7 +612,7 @@ public class NotificationStoreTransportRest extends AbstractTransportRest implem
         
         
         Map<String, String> mapHeaders = new HashMap<>( );
-        mapHeaders.put( HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+        mapHeaders.put( HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON);
 
         try
         {
@@ -638,7 +639,7 @@ public class NotificationStoreTransportRest extends AbstractTransportRest implem
 
         Map<String, String> mapHeaders = new HashMap<>( );
         Map<String, String> mapParams = new HashMap<>( );
-        mapHeaders.put( HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+        mapHeaders.put( HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON);
         
         try
         {

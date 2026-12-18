@@ -33,11 +33,11 @@
  */
 package fr.paris.lutece.plugins.notificationstore.v1.web.rs.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -48,7 +48,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import fr.paris.lutece.plugins.grubusiness.business.notification.Notification;
 import fr.paris.lutece.plugins.notificationstore.v1.web.service.IHttpTransportProvider;
@@ -68,14 +68,14 @@ public class NotificationStoreTransportRestLastNotificationsTest
     @Test
     public void testGetLastNotifications( ) throws Exception
     {
-        assumeTrue( "Notification store not reachable at " + URL, isReachable( ) );
+        assumeTrue( isReachable( ), "Notification store not reachable at " + URL );
 
         // JDK transport : HttpAccessTransport needs a started Lutece context (AppPropertiesService)
         NotificationStoreTransportRest transport = new NotificationStoreTransportRest( new JdkGetTransport( ) );
 
         List<Notification> listNotifications = transport.getLastNotifications( CUSTOMER_ID, null, 3, null ).getNotifications( );
 
-        assertTrue( "customer " + CUSTOMER_ID + " needs at least 2 notifications", listNotifications.size( ) >= 2 );
+        assertTrue( listNotifications.size( ) >= 2, "customer " + CUSTOMER_ID + " needs at least 2 notifications" );
         assertTrue( listNotifications.size( ) <= 3 );
         for ( int i = 1; i < listNotifications.size( ); i++ )
         {
