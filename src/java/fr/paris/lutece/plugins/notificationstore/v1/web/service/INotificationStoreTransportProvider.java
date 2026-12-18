@@ -104,6 +104,21 @@ public interface INotificationStoreTransportProvider
     NotificationResult getNotificationsByDemandList( String strCustomerId, List<Map<String, String>> listDemandPairs, String strNotificationType ) throws NotificationException;
 
     /**
+     * Last notifications of a customer, ordered from the most recent to the oldest, paginated
+     *
+     * @param strCustomerId
+     *            the customer id
+     * @param strNotificationType
+     *            the notification type to filter on, for example MYDASHBOARD (not required)
+     * @param nLimit
+     *            the maximum number of notifications to return (not required, the notification store pagination limit applies if null, and caps it)
+     * @param nOffset
+     *            the number of notifications to skip (not required, 0 if null)
+     * @return list of notifications
+     */
+    NotificationResult getLastNotifications( String strCustomerId, String strNotificationType, Integer nLimit, Integer nOffset ) throws NotificationException;
+
+    /**
      * delete all notifications of a customer
      *
      * @param strCustomerId
